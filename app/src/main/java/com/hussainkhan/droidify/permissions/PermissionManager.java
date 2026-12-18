@@ -150,6 +150,36 @@ public class PermissionManager {
                 true, "Runtime permission if body sensors are accessed."
         ));
 
+        list.add(new PermissionItem(
+                "FIREBASE_FCM", "Firebase", "Firebase Cloud Messaging (Push)",
+                "Enables FCM push notifications, wake locks, and background notification delivery.",
+                new String[]{"android.permission.POST_NOTIFICATIONS", Manifest.permission.WAKE_LOCK,
+                        Manifest.permission.INTERNET, Manifest.permission.ACCESS_NETWORK_STATE},
+                true, "Android 13+ requires runtime POST_NOTIFICATIONS permission for FCM alerts."
+        ));
+
+        list.add(new PermissionItem(
+                "FIREBASE_ANALYTICS", "Firebase", "Firebase Analytics & Crashlytics",
+                "Enables Firebase Web/App analytics, attribution ID, and crash diagnostics.",
+                new String[]{Manifest.permission.INTERNET, Manifest.permission.ACCESS_NETWORK_STATE,
+                        "com.google.android.gms.permission.AD_ID"},
+                false, "Includes Google Play AD_ID permission; disclose in Play Console Data Safety."
+        ));
+
+        list.add(new PermissionItem(
+                "FIREBASE_AUTH_DB", "Firebase", "Firebase Auth, Firestore & Realtime DB",
+                "Supports Firebase Authentication, Cloud Firestore, and Realtime Database web SDK sync.",
+                new String[]{Manifest.permission.INTERNET, Manifest.permission.ACCESS_NETWORK_STATE},
+                false, "Normal network permissions for Firebase Auth and database sync."
+        ));
+
+        list.add(new PermissionItem(
+                "FIREBASE_STORAGE", "Firebase", "Firebase Storage Uploads",
+                "Allows uploading user-picked photos, videos, and files to Firebase Storage via SAF/Photo Picker.",
+                new String[]{Manifest.permission.INTERNET, Manifest.permission.ACCESS_NETWORK_STATE},
+                false, "Google Play compliant zero-storage-permission file uploads."
+        ));
+
         return list;
     }
 

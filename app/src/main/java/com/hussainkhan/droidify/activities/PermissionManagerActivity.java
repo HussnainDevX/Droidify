@@ -88,6 +88,7 @@ public class PermissionManagerActivity extends AppCompatActivity {
             else if (checkedIds.contains(R.id.chipCatMic)) currentCategory = "Microphone";
             else if (checkedIds.contains(R.id.chipCatLocation)) currentCategory = "Location";
             else if (checkedIds.contains(R.id.chipCatNetwork)) currentCategory = "Network";
+            else if (checkedIds.contains(R.id.chipCatFirebase)) currentCategory = "Firebase";
             else if (checkedIds.contains(R.id.chipCatOther)) currentCategory = "Other Features";
             else currentCategory = "All";
             renderList();

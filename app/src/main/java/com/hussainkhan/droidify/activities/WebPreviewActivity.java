@@ -254,4 +254,24 @@ public class WebPreviewActivity extends AppCompatActivity {
                 .setCancelable(false)
                 .show();
     }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        binding.previewWebView.onResume();
+    }
+
+    @Override
+    protected void onPause() {
+        binding.previewWebView.onPause();
+        super.onPause();
+    }
+
+    @Override
+    protected void onDestroy() {
+        binding.previewWebView.stopLoading();
+        binding.previewWebView.setWebChromeClient(null);
+        binding.previewWebView.destroy();
+        super.onDestroy();
+    }
 }

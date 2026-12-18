@@ -5,10 +5,12 @@ import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.view.View;
 import android.webkit.ConsoleMessage;
 import android.webkit.GeolocationPermissions;
 import android.webkit.PermissionRequest;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -21,9 +23,11 @@ import androidx.webkit.WebViewAssetLoader;
 
 import com.hussainkhan.droidify.models.DroidifyProject;
 
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
 public class WebViewManager {
@@ -60,6 +64,9 @@ public class WebViewManager {
         ws.setBuiltInZoomControls(project != null && project.zoomEnabled);
         ws.setDisplayZoomControls(false);
         ws.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            ws.setSafeBrowsingEnabled(false);
+        }
 
         WebViewAssetLoader assetLoader = new WebViewAssetLoader.Builder()
                 .setDomain(PREVIEW_DOMAIN)
@@ -87,7 +94,30 @@ public class WebViewManager {
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                return assetLoader.shouldInterceptRequest(request.getUrl());
+                Uri url = request.getUrl();
+                WebResourceResponse res = assetLoader.shouldInterceptRequest(url);
+                if (res != null) {
+                    return res;
+                }
+                if (url != null && PREVIEW_DOMAIN.equals(url.getHost())) {
+                    return new WebResourceResponse(
+                            "text/plain",
+                            "UTF-8",
+                            404,
+                            "Not Found",
+                            null,
+                            new ByteArrayInputStream(new byte[0])
+                    );
+                }
+                return super.shouldInterceptRequest(view, request);
+            }
+
+            @Override
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                if (callback != null) {
+                    callback.onConsoleLog("ERROR", "WebView renderer restarted");
+                }
+                return true;
             }
 
             @Override

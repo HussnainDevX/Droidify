@@ -166,42 +166,144 @@
         <!-- Collapsible File Explorer -->
         <LinearLayout
             android:id="@+id/explorerPane"
-            android:layout_width="175dp"
+            android:layout_width="192dp"
             android:layout_height="match_parent"
-            android:background="#151D30"
+            android:background="#111829"
             android:orientation="vertical"
-            android:padding="8dp">
+            android:paddingHorizontal="8dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="6dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:paddingHorizontal="2dp">
 
                 <TextView
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
                     android:text="EXPLORER"
                     android:textColor="#94A3B8"
                     android:textSize="11sp"
                     android:textStyle="bold" />
 
-                <ImageButton
-                    android:id="@+id/btnExplorerNewFile"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/cd_add"
-                    android:src="@drawable/ic_add"
-                    app:tint="@color/droidify_accent" />
+                <TextView
+                    android:id="@+id/tvExplorerPath"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:ellipsize="start"
+                    android:gravity="end"
+                    android:maxLines="1"
+                    android:text="/www"
+                    android:textColor="@color/droidify_accent"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
             </LinearLayout>
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="4dp"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnExplorerUp"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:insetTop="6dp"
+                        android:insetBottom="6dp"
+                        android:minWidth="0dp"
+                        android:paddingHorizontal="10dp"
+                        android:text="Up"
+                        android:textAllCaps="false"
+                        android:textColor="@color/white"
+                        android:textSize="11.5sp"
+                        app:cornerRadius="14dp"
+                        app:strokeColor="#334155" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnExplorerNewFile"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:layout_marginStart="4dp"
+                        android:insetTop="6dp"
+                        android:insetBottom="6dp"
+                        android:minWidth="0dp"
+                        android:paddingHorizontal="10dp"
+                        android:text="+ File"
+                        android:textAllCaps="false"
+                        android:textColor="@color/white"
+                        android:textSize="11.5sp"
+                        app:backgroundTint="@color/droidify_secondary"
+                        app:cornerRadius="14dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnExplorerNewFolder"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:layout_marginStart="4dp"
+                        android:insetTop="6dp"
+                        android:insetBottom="6dp"
+                        android:minWidth="0dp"
+                        android:paddingHorizontal="10dp"
+                        android:text="+ Folder"
+                        android:textAllCaps="false"
+                        android:textColor="@color/white"
+                        android:textSize="11.5sp"
+                        app:cornerRadius="14dp"
+                        app:strokeColor="#334155" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnExplorerImport"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="48dp"
+                        android:layout_marginStart="4dp"
+                        android:insetTop="6dp"
+                        android:insetBottom="6dp"
+                        android:minWidth="0dp"
+                        android:paddingHorizontal="10dp"
+                        android:text="Import"
+                        android:textAllCaps="false"
+                        android:textColor="@color/droidify_accent"
+                        android:textSize="11.5sp"
+                        app:cornerRadius="14dp"
+                        app:strokeColor="#334155" />
+                </LinearLayout>
+            </HorizontalScrollView>
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvEditorFiles"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="1" />
+                android:layout_weight="1"
+                android:clipToPadding="false"
+                android:paddingBottom="8dp" />
+
+            <TextView
+                android:id="@+id/tvExplorerEmpty"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:padding="12dp"
+                android:text="Empty folder\nUse + File or + Folder"
+                android:textColor="#64748B"
+                android:textSize="12sp"
+                android:visibility="gone" />
         </LinearLayout>
 
         <!-- Code Editor with Line Numbers -->

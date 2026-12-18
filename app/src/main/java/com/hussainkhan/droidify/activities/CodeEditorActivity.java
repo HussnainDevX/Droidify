@@ -2,13 +2,17 @@ package com.hussainkhan.droidify.activities;
 
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.PopupMenu;
 import android.widget.Toast;
 
@@ -33,9 +37,12 @@ import com.hussainkhan.droidify.utils.ValidationUtils;
 import com.hussainkhan.droidify.webview.WebViewManager;
 
 import java.io.File;
+import java.text.SimpleDateFormat;
 import java.util.ArrayDeque;
+import java.util.Date;
 import java.util.Deque;
 import java.util.List;
+import java.util.Locale;
 
 public class CodeEditorActivity extends AppCompatActivity {
 
@@ -44,6 +51,7 @@ public class CodeEditorActivity extends AppCompatActivity {
     private FileManager fileManager;
     private DroidifyProject project;
     private File wwwRoot;
+    private File currentExplorerDir;
     private File activeFile;
 
     private boolean suppressTextWatch = false;
@@ -58,10 +66,13 @@ public class CodeEditorActivity extends AppCompatActivity {
                     try {
                         String name = new HTMLImporter(this).queryDisplayName(uri);
                         if (name == null || name.isEmpty()) name = "asset_" + System.currentTimeMillis();
-                        File dest = fileManager.resolveSafeChild(wwwRoot, "assets/" + name);
+                        File targetDir = (currentExplorerDir != null && currentExplorerDir.exists())
+                                ? currentExplorerDir
+                                : wwwRoot;
+                        File dest = fileManager.resolveSafeChild(targetDir, name);
                         fileManager.copyUriToFile(uri, dest);
                         refreshExplorer();
-                        Toast.makeText(this, "Imported to assets/" + name, Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, "Imported " + name, Toast.LENGTH_SHORT).show();
                     } catch (Exception e) {
                         Toast.makeText(this, e.getMessage(), Toast.LENGTH_SHORT).show();
                     }
@@ -99,19 +110,32 @@ public class CodeEditorActivity extends AppCompatActivity {
         }
 
         wwwRoot = fileManager.getWebRoot(project.projectDirPath);
+        currentExplorerDir = wwwRoot;
         binding.rvEditorFiles.setLayoutManager(new LinearLayoutManager(this));
 
-        if (getResources().getConfiguration().screenWidthDp < 600) {
-            binding.explorerPane.setVisibility(View.GONE);
+        if (getResources().getConfiguration().screenWidthDp >= 600) {
+            ViewGroup.LayoutParams lp = binding.explorerPane.getLayoutParams();
+            lp.width = (int) (240 * getResources().getDisplayMetrics().density);
+            binding.explorerPane.setLayoutParams(lp);
         }
+        binding.explorerPane.setVisibility(View.VISIBLE);
 
         binding.btnEditorBack.setOnClickListener(v -> {
             saveActiveFile(true);
             finish();
         });
-        binding.btnToggleExplorer.setOnClickListener(v ->
-                binding.explorerPane.setVisibility(
-                        binding.explorerPane.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE));
+        binding.btnToggleExplorer.setOnClickListener(v -> {
+            boolean show = binding.explorerPane.getVisibility() != View.VISIBLE;
+            if (show && splitPreviewOpen && getResources().getConfiguration().screenWidthDp < 600) {
+                splitPreviewOpen = false;
+                binding.splitPreviewPane.setVisibility(View.GONE);
+            }
+            binding.explorerPane.setVisibility(show ? View.VISIBLE : View.GONE);
+            if (show) {
+                refreshExplorer();
+                binding.rvEditorFiles.requestLayout();
+            }
+        });
         binding.btnToggleSearch.setOnClickListener(v ->
                 binding.searchReplaceBar.setVisibility(
                         binding.searchReplaceBar.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE));
@@ -124,7 +148,10 @@ public class CodeEditorActivity extends AppCompatActivity {
             startActivity(i);
         });
 
-        binding.btnExplorerNewFile.setOnClickListener(v -> showNewFileDialog());
+        binding.btnExplorerUp.setOnClickListener(v -> navigateExplorerUp());
+        binding.btnExplorerNewFile.setOnClickListener(v -> showCreateDialog(false));
+        binding.btnExplorerNewFolder.setOnClickListener(v -> showCreateDialog(true));
+        binding.btnExplorerImport.setOnClickListener(v -> importAssetLauncher.launch(new String[]{"*/*"}));
         binding.btnImportCodeAsset.setOnClickListener(v -> importAssetLauncher.launch(new String[]{"*/*"}));
         binding.btnUndoCode.setOnClickListener(v -> performUndo());
         binding.btnSnippetDiv.setOnClickListener(v -> insertSnippet("<div class=\"box\">\n  \n</div>"));
@@ -182,52 +209,151 @@ public class CodeEditorActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        if (splitPreviewOpen) {
+            binding.splitWebView.onResume();
+        }
+    }
+
+    @Override
     protected void onPause() {
         super.onPause();
+        if (splitPreviewOpen) {
+            binding.splitWebView.onPause();
+        }
         saveActiveFile(true);
     }
 
+    @Override
+    protected void onDestroy() {
+        autoSaveHandler.removeCallbacks(autoSaveRunnable);
+        binding.splitWebView.stopLoading();
+        binding.splitWebView.destroy();
+        super.onDestroy();
+    }
+
+    private void navigateExplorerUp() {
+        if (currentExplorerDir != null && wwwRoot != null && !currentExplorerDir.equals(wwwRoot)) {
+            File parent = currentExplorerDir.getParentFile();
+            if (parent != null && parent.getAbsolutePath().startsWith(wwwRoot.getAbsolutePath())) {
+                currentExplorerDir = parent;
+                refreshExplorer();
+            }
+        }
+    }
+
     private void refreshExplorer() {
-        List<ProjectFileItem> flat = fileManager.listAllFilesFlat(wwwRoot);
-        binding.rvEditorFiles.setAdapter(new FileAdapter(flat, new FileAdapter.OnFileClickListener() {
+        if (wwwRoot == null) return;
+        if (currentExplorerDir == null || !currentExplorerDir.exists() || !currentExplorerDir.isDirectory()) {
+            currentExplorerDir = wwwRoot;
+        }
+        String rel = currentExplorerDir.getAbsolutePath().substring(wwwRoot.getAbsolutePath().length());
+        rel = rel.replace(File.separatorChar, '/');
+        binding.tvExplorerPath.setText("/www" + (rel.isEmpty() ? "" : rel));
+
+        boolean canGoUp = !currentExplorerDir.equals(wwwRoot);
+        binding.btnExplorerUp.setEnabled(canGoUp);
+        binding.btnExplorerUp.setAlpha(canGoUp ? 1f : 0.45f);
+
+        List<ProjectFileItem> entries = fileManager.listFiles(wwwRoot, currentExplorerDir);
+        binding.tvExplorerEmpty.setVisibility(entries.isEmpty() ? View.VISIBLE : View.GONE);
+        binding.rvEditorFiles.setVisibility(entries.isEmpty() ? View.GONE : View.VISIBLE);
+
+        binding.rvEditorFiles.setAdapter(new FileAdapter(entries, true, new FileAdapter.OnFileClickListener() {
             @Override
             public void onFileClick(ProjectFileItem item) {
-                saveActiveFile(true);
-                openFileInEditor(new File(item.absolutePath));
+                File clicked = new File(item.absolutePath);
+                if (item.isDirectory) {
+                    currentExplorerDir = clicked;
+                    refreshExplorer();
+                } else if (isImageExt(item.extension)) {
+                    showImagePreview(clicked);
+                } else {
+                    saveActiveFile(true);
+                    openFileInEditor(clicked);
+                }
             }
 
             @Override
             public void onFileOptions(ProjectFileItem item, View anchor) {
-                PopupMenu menu = new PopupMenu(CodeEditorActivity.this, anchor);
-                menu.getMenu().add("Rename");
-                menu.getMenu().add("Delete");
-                menu.setOnMenuItemClickListener(m -> {
-                    File f = new File(item.absolutePath);
-                    if ("Rename".equals(m.getTitle().toString())) {
-                        EditText et = new EditText(CodeEditorActivity.this);
-                        et.setText(f.getName());
-                        new AlertDialog.Builder(CodeEditorActivity.this)
-                                .setTitle("Rename File")
-                                .setView(et)
-                                .setPositiveButton("Save", (d, w) -> {
-                                    try {
-                                        fileManager.renameFile(f, et.getText().toString());
-                                        refreshExplorer();
-                                    } catch (Exception e) {
-                                        Toast.makeText(CodeEditorActivity.this, e.getMessage(), Toast.LENGTH_SHORT).show();
-                                    }
-                                })
-                                .setNegativeButton("Cancel", null)
-                                .show();
-                    } else if ("Delete".equals(m.getTitle().toString())) {
-                        fileManager.deleteRecursive(f);
-                        refreshExplorer();
-                    }
-                    return true;
-                });
-                menu.show();
+                showExplorerOptionsMenu(item, anchor);
             }
         }));
+    }
+
+    private void showExplorerOptionsMenu(ProjectFileItem item, View anchor) {
+        PopupMenu menu = new PopupMenu(this, anchor);
+        if (!item.isDirectory) {
+            menu.getMenu().add("Open / Edit");
+        }
+        menu.getMenu().add("Rename");
+        menu.getMenu().add("Properties");
+        menu.getMenu().add("Delete");
+        menu.setOnMenuItemClickListener(m -> {
+            String title = m.getTitle().toString();
+            File f = new File(item.absolutePath);
+            if ("Open / Edit".equals(title)) {
+                if (isImageExt(item.extension)) {
+                    showImagePreview(f);
+                } else {
+                    saveActiveFile(true);
+                    openFileInEditor(f);
+                }
+            } else if ("Rename".equals(title)) {
+                EditText et = new EditText(this);
+                et.setText(f.getName());
+                new AlertDialog.Builder(this)
+                        .setTitle("Rename")
+                        .setView(et)
+                        .setPositiveButton("Save", (d, w) -> {
+                            try {
+                                String newName = et.getText().toString().trim();
+                                boolean wasActive = activeFile != null && activeFile.getAbsolutePath().equals(f.getAbsolutePath());
+                                if (fileManager.renameFile(f, newName)) {
+                                    if (wasActive && f.getParentFile() != null) {
+                                        activeFile = fileManager.resolveSafeChild(f.getParentFile(), newName);
+                                        binding.tvEditorFileName.setText(activeFile.getName());
+                                    }
+                                    refreshExplorer();
+                                }
+                            } catch (Exception e) {
+                                Toast.makeText(this, e.getMessage(), Toast.LENGTH_SHORT).show();
+                            }
+                        })
+                        .setNegativeButton("Cancel", null)
+                        .show();
+            } else if ("Properties".equals(title)) {
+                SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US);
+                new AlertDialog.Builder(this)
+                        .setTitle(item.name)
+                        .setMessage("Path: /www/" + item.relativePath
+                                + "\nSize: " + FileManager.formatSize(item.sizeBytes)
+                                + "\nModified: " + df.format(new Date(item.lastModified)))
+                        .setPositiveButton("OK", null)
+                        .show();
+            } else if ("Delete".equals(title)) {
+                new AlertDialog.Builder(this)
+                        .setTitle("Delete " + item.name + "?")
+                        .setPositiveButton("Delete", (d, w) -> {
+                            boolean deletedActive = activeFile != null && activeFile.getAbsolutePath().equals(f.getAbsolutePath());
+                            fileManager.deleteRecursive(f);
+                            if (deletedActive) {
+                                activeFile = null;
+                                binding.tvEditorFileName.setText("No file selected");
+                                suppressTextWatch = true;
+                                binding.etCodeEditor.setText("");
+                                updateLineNumbers("");
+                                suppressTextWatch = false;
+                            }
+                            refreshExplorer();
+                        })
+                        .setNegativeButton("Cancel", null)
+                        .show();
+            }
+            return true;
+        });
+        menu.show();
     }
 
     private void openFileInEditor(File file) {
@@ -354,25 +480,52 @@ public class CodeEditorActivity extends AppCompatActivity {
         binding.etCodeEditor.getText().insert(pos, snippet);
     }
 
-    private void showNewFileDialog() {
+    private void showCreateDialog(boolean folder) {
+        if (wwwRoot == null) return;
+        File targetDir = (currentExplorerDir != null && currentExplorerDir.exists()) ? currentExplorerDir : wwwRoot;
         EditText et = new EditText(this);
-        et.setHint("e.g. about.html or css/theme.css");
+        et.setHint(folder ? "Folder name (e.g. assets)" : "File name (e.g. about.html)");
         new AlertDialog.Builder(this)
-                .setTitle("New Project File")
+                .setTitle(folder ? "Create Folder" : "Create File")
                 .setView(et)
                 .setPositiveButton("Create", (d, w) -> {
                     String rel = et.getText().toString().trim();
                     if (rel.isEmpty()) return;
                     try {
-                        File f = fileManager.resolveSafeChild(wwwRoot, rel);
-                        fileManager.writeTextFile(f, "");
-                        refreshExplorer();
-                        openFileInEditor(f);
+                        if (folder) {
+                            fileManager.createFolder(targetDir, rel);
+                            refreshExplorer();
+                        } else {
+                            File f = fileManager.resolveSafeChild(targetDir, rel);
+                            if (!f.exists()) {
+                                fileManager.writeTextFile(f, "");
+                            }
+                            refreshExplorer();
+                            openFileInEditor(f);
+                        }
                     } catch (Exception e) {
                         Toast.makeText(this, e.getMessage(), Toast.LENGTH_SHORT).show();
                     }
                 })
                 .setNegativeButton("Cancel", null)
                 .show();
+    }
+
+    private void showImagePreview(File imageFile) {
+        ImageView iv = new ImageView(this);
+        iv.setPadding(24, 24, 24, 24);
+        iv.setAdjustViewBounds(true);
+        Bitmap bmp = BitmapFactory.decodeFile(imageFile.getAbsolutePath());
+        iv.setImageBitmap(bmp);
+        new AlertDialog.Builder(this)
+                .setTitle(imageFile.getName())
+                .setView(iv)
+                .setPositiveButton("Close", null)
+                .show();
+    }
+
+    private boolean isImageExt(String ext) {
+        return "png".equals(ext) || "jpg".equals(ext) || "jpeg".equals(ext)
+                || "webp".equals(ext) || "gif".equals(ext);
     }
 }

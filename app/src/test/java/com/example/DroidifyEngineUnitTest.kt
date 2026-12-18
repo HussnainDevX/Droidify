@@ -108,7 +108,20 @@ class DroidifyEngineUnitTest {
         assertTrue(issues.any { it.contains("Mismatched <script>") })
 
         val catalog = PermissionManager.getCatalog()
-        assertTrue(catalog.size >= 10)
+        assertTrue(catalog.size >= 18)
+        assertTrue(catalog.any { it.category == "Firebase" && it.key == "FIREBASE_FCM" })
+        assertTrue(catalog.any { it.category == "Firebase" && it.key == "FIREBASE_ANALYTICS" })
+        assertTrue(catalog.any { it.category == "Firebase" && it.key == "FIREBASE_AUTH_DB" })
+        assertTrue(catalog.any { it.category == "Firebase" && it.key == "FIREBASE_STORAGE" })
+
+        val firebasePerms = PermissionManager.resolveManifestPermissions(
+            listOf("FIREBASE_FCM", "FIREBASE_ANALYTICS", "FIREBASE_AUTH_DB", "FIREBASE_STORAGE")
+        )
+        assertTrue(firebasePerms.contains("android.permission.POST_NOTIFICATIONS"))
+        assertTrue(firebasePerms.contains("android.permission.WAKE_LOCK"))
+        assertTrue(firebasePerms.contains("com.google.android.gms.permission.AD_ID"))
+        assertTrue(firebasePerms.contains("android.permission.INTERNET"))
+
         val perms = PermissionManager.resolveManifestPermissions(catalog.map { it.key })
         assertFalse(perms.contains("android.permission.READ_EXTERNAL_STORAGE"))
         assertFalse(perms.contains("android.permission.WRITE_EXTERNAL_STORAGE"))
