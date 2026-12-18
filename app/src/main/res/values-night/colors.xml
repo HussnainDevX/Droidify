@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="droidify_primary">#3B42F6</color>
+    <color name="droidify_primary_dark">#1919C8</color>
+    <color name="droidify_secondary">#4F56FF</color>
+    <color name="droidify_accent">#35BCEB</color>
+    <color name="droidify_accent_soft">#16344A</color>
+
+    <color name="droidify_bg">#0C1120</color>
+    <color name="droidify_surface">#161E34</color>
+    <color name="droidify_surface_variant">#1E2842</color>
+    <color name="droidify_outline">#2A3656</color>
+
+    <color name="droidify_text_primary">#EEF2FF</color>
+    <color name="droidify_text_secondary">#9BA8C7</color>
+    <color name="droidify_text_action">#35BCEB</color>
+
+    <color name="droidify_success">#24D178</color>
+    <color name="droidify_success_soft">#133829</color>
+    <color name="droidify_error">#FF5A67</color>
+    <color name="droidify_error_soft">#3B161D</color>
+    <color name="droidify_warning">#FBBF24</color>
+    <color name="droidify_warning_soft">#3A2C0F</color>
+</resources>

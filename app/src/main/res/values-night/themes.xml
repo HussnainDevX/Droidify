@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Droidify" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/droidify_primary</item>
+        <item name="colorPrimaryContainer">@color/droidify_accent_soft</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondary">@color/droidify_secondary</item>
+        <item name="colorTertiary">@color/droidify_accent</item>
+        <item name="android:colorBackground">@color/droidify_bg</item>
+        <item name="colorSurface">@color/droidify_surface</item>
+        <item name="colorSurfaceVariant">@color/droidify_surface_variant</item>
+        <item name="colorOnSurface">@color/droidify_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/droidify_text_secondary</item>
+        <item name="colorOutline">@color/droidify_outline</item>
+        <item name="colorError">@color/droidify_error</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
+        <item name="fontFamily">@font/plus_jakarta_sans</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/droidify_surface</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

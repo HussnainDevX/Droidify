@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Droidify</string>
+    <string name="app_tagline">Build Apps Anywhere</string>
+    <string name="app_version_label">v2.4.1</string>
+    <string name="developer_name">Hussain Khan</string>
+    <string name="developer_credit">Developed by Hussain Khan</string>
+    <string name="developer_footer">By Hussain Khan • v2.4.1</string>
+
+    <string name="welcome_popup_title">Welcome to Droidify!</string>
+    <string name="welcome_popup_developer">Developed by Hussain Khan</string>
+    <string name="welcome_popup_desc">Stay connected with the Droidify developer community for updates, tutorials and announcements.</string>
+    <string name="btn_join_telegram">Join Telegram</string>
+    <string name="btn_join_whatsapp">Join WhatsApp Channel</string>
+    <string name="btn_close">Close</string>
+
+    <string name="telegram_url">https://t.me/hussnainkhanteach</string>
+    <string name="whatsapp_url">https://whatsapp.com/channel/0029Vb8BiV22ER6e4tWFbx0s</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_projects">Projects</string>
+    <string name="nav_build">Build</string>
+    <string name="nav_files">Files</string>
+    <string name="nav_profile">Profile</string>
+
+    <string name="cd_droidify_logo">Droidify Logo</string>
+    <string name="cd_developer_avatar">Developer Avatar</string>
+    <string name="cd_notifications">Notifications</string>
+    <string name="cd_settings">Settings</string>
+    <string name="cd_build_fab">Open Build Center</string>
+    <string name="cd_back">Navigate Back</string>
+    <string name="cd_search">Search</string>
+    <string name="cd_add">Create</string>
+    <string name="cd_preview">Live Preview</string>
+    <string name="cd_save">Save</string>
+    <string name="cd_more">More Options</string>
+
+    <string name="error_invalid_package">Enter a valid Java-style package ID (e.g. com.hussainkhan.myapp).</string>
+    <string name="error_empty_project_name">Please enter a project name.</string>
+    <string name="play_store_disclaimer">Note: Play Store readiness checks validate local metadata and bundle structure. Actual store acceptance is subject to Google Play review and policies.</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "Droidify",
+  "description": "Offline-first Android application builder that converts HTML, CSS, JavaScript, and web assets into signed APK and Google Play AAB packages.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

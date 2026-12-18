@@ -1,0 +1,342 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/droidify_editor_bg"
+    android:orientation="vertical">
+
+    <!-- Top IDE Bar -->
+    <LinearLayout
+        android:id="@+id/editorTopBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="56dp"
+        android:background="@color/droidify_editor_gutter"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="6dp">
+
+        <ImageButton
+            android:id="@+id/btnEditorBack"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cd_back"
+            android:src="@drawable/ic_back"
+            app:tint="@color/white" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvEditorFileName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="index.html"
+                android:textColor="@color/white"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvEditorSaveState"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Auto-saved offline"
+                android:textColor="@color/droidify_accent"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/btnToggleExplorer"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/nav_files"
+            android:src="@drawable/ic_files"
+            app:tint="@color/white" />
+
+        <ImageButton
+            android:id="@+id/btnToggleSearch"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cd_search"
+            android:src="@drawable/ic_search"
+            app:tint="@color/white" />
+
+        <ImageButton
+            android:id="@+id/btnSplitPreview"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cd_preview"
+            android:src="@drawable/ic_projects"
+            app:tint="@color/droidify_accent" />
+
+        <ImageButton
+            android:id="@+id/btnEditorSave"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cd_save"
+            android:src="@drawable/ic_save"
+            app:tint="@color/droidify_success" />
+
+        <ImageButton
+            android:id="@+id/btnEditorRun"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/cd_preview"
+            android:src="@drawable/ic_preview"
+            app:tint="@color/droidify_accent" />
+    </LinearLayout>
+
+    <!-- Search & Replace Bar -->
+    <LinearLayout
+        android:id="@+id/searchReplaceBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#1E293B"
+        android:orientation="horizontal"
+        android:padding="8dp"
+        android:visibility="gone">
+
+        <EditText
+            android:id="@+id/etFindText"
+            android:layout_width="0dp"
+            android:layout_height="42dp"
+            android:layout_weight="1"
+            android:background="#0F172A"
+            android:hint="Find..."
+            android:paddingHorizontal="10dp"
+            android:textColor="@color/white"
+            android:textColorHint="#64748B"
+            android:textSize="13sp" />
+
+        <EditText
+            android:id="@+id/etReplaceText"
+            android:layout_width="0dp"
+            android:layout_height="42dp"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:background="#0F172A"
+            android:hint="Replace..."
+            android:paddingHorizontal="10dp"
+            android:textColor="@color/white"
+            android:textColorHint="#64748B"
+            android:textSize="13sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnReplaceAll"
+            android:layout_width="wrap_content"
+            android:layout_height="42dp"
+            android:layout_marginStart="6dp"
+            android:text="Replace"
+            android:textAllCaps="false"
+            app:backgroundTint="@color/droidify_secondary" />
+    </LinearLayout>
+
+    <!-- Lint / Validation Banner -->
+    <TextView
+        android:id="@+id/tvEditorLintBanner"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#2A1F1D"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="6dp"
+        android:textColor="#FBBF24"
+        android:textSize="12sp"
+        android:visibility="gone" />
+
+    <!-- Main IDE Workspace (Explorer + Editor + Split Live Preview) -->
+    <LinearLayout
+        android:id="@+id/ideWorkspaceRow"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <!-- Collapsible File Explorer -->
+        <LinearLayout
+            android:id="@+id/explorerPane"
+            android:layout_width="175dp"
+            android:layout_height="match_parent"
+            android:background="#151D30"
+            android:orientation="vertical"
+            android:padding="8dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="EXPLORER"
+                    android:textColor="#94A3B8"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <ImageButton
+                    android:id="@+id/btnExplorerNewFile"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/cd_add"
+                    android:src="@drawable/ic_add"
+                    app:tint="@color/droidify_accent" />
+            </LinearLayout>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvEditorFiles"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+        </LinearLayout>
+
+        <!-- Code Editor with Line Numbers -->
+        <ScrollView
+            android:id="@+id/editorScroll"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvLineNumbers"
+                    android:layout_width="40dp"
+                    android:layout_height="match_parent"
+                    android:background="@color/droidify_editor_gutter"
+                    android:fontFamily="@font/jetbrains_mono"
+                    android:gravity="end"
+                    android:lineSpacingExtra="4dp"
+                    android:paddingHorizontal="6dp"
+                    android:paddingTop="12dp"
+                    android:text="1"
+                    android:textColor="@color/droidify_editor_line_num"
+                    android:textSize="13sp" />
+
+                <EditText
+                    android:id="@+id/etCodeEditor"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@android:color/transparent"
+                    android:fontFamily="@font/jetbrains_mono"
+                    android:gravity="top|start"
+                    android:inputType="textMultiLine|textNoSuggestions"
+                    android:lineSpacingExtra="4dp"
+                    android:minHeight="480dp"
+                    android:padding="12dp"
+                    android:scrollHorizontally="true"
+                    android:textColor="@color/droidify_editor_text"
+                    android:textSize="13sp" />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- Split Screen Preview -->
+        <LinearLayout
+            android:id="@+id/splitPreviewPane"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@color/white"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/droidify_primary"
+                android:padding="6dp"
+                android:text="Live Offline Preview"
+                android:textColor="@color/white"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <WebView
+                android:id="@+id/splitWebView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Bottom Quick Snippet Bar -->
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:background="@color/droidify_editor_gutter"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="8dp">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnUndoCode"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:text="Undo"
+                android:textColor="@color/white" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSnippetDiv"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:text="&lt;div&gt;"
+                android:textColor="@color/droidify_accent" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSnippetBtn"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:text="&lt;button&gt;"
+                android:textColor="@color/droidify_accent" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnImportCodeAsset"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:text="+ Asset"
+                android:textColor="@color/droidify_success" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnEditorConfig"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:text="Config"
+                android:textColor="@color/white" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnEditorPerms"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:text="Perms"
+                android:textColor="@color/white" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
+</LinearLayout>
